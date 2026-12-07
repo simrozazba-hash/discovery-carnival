@@ -19,9 +19,12 @@ import {
 } from '../netlify/functions/lib/validation.mjs';
 import authHandler from '../netlify/functions/auth.mjs';
 import adminHandler from '../netlify/functions/admin.mjs';
+import formTokenHandler from '../netlify/functions/form-token.mjs';
+import registerHandler from '../netlify/functions/register.mjs';
 
 const validRegistration = {
   participantName: 'Aarav Sharma',
+  age: 8,
   classGrade: 'Class 4',
   fatherName: 'Rajesh Sharma',
   contactNumber: '9876543210',
@@ -32,6 +35,11 @@ const validRegistration = {
 test('includes the mandatory official school logo asset', () => {
   const logoPath = new URL('../public/assets/school-logo.png', import.meta.url);
   assert.equal(fs.existsSync(logoPath), true);
+});
+
+test('does not expose the retired public pass-verification endpoint', () => {
+  const endpointPath = new URL('../netlify/functions/verify-pass.mjs', import.meta.url);
+  assert.equal(fs.existsSync(endpointPath), false);
 });
 
 test('normalizes valid Indian mobile numbers and rejects invalid numbers', () => {
@@ -46,6 +54,7 @@ test('validates and normalizes registration input on the server', () => {
   const result = validateRegistrationInput({ ...validRegistration, participantName: '  Aarav   Sharma  ' });
   assert.equal(result.valid, true);
   assert.equal(result.data.participantName, 'Aarav Sharma');
+  assert.equal(result.data.age, 8);
   assert.equal(result.data.normalizedName, 'aarav sharma');
   assert.equal(result.data.normalizedPhone, '9876543210');
 });
@@ -53,6 +62,8 @@ test('validates and normalizes registration input on the server', () => {
 test('rejects unapproved classes, invalid contact numbers, and missing consent', () => {
   for (const changes of [
     { classGrade: 'Principal' },
+    { age: 1 },
+    { age: 'not-an-age' },
     { contactNumber: '1234567890' },
     { consent: false },
   ]) {
@@ -134,11 +145,38 @@ test('persists registrations and protects admin database operations with authent
     else process.env.ADMIN_PASSWORD = priorEnv.adminPassword;
   });
 
+  const formTokenResponse = await formTokenHandler(
+    new Request('https://portal.test/api/form-token'),
+    {}
+  );
+  assert.equal(formTokenResponse.status, 200);
+  const formSecurity = await formTokenResponse.json();
+  assert.equal(formSecurity.challengeQuestion, undefined);
+
+  await new Promise((resolve) => setTimeout(resolve, 1550));
+  const registrationResponse = await registerHandler(
+    new Request('https://portal.test/api/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://portal.test',
+      },
+      body: JSON.stringify({
+        ...validRegistration,
+        formToken: formSecurity.formToken,
+      }),
+    }),
+    {}
+  );
+  assert.equal(registrationResponse.status, 201);
+  const registrationData = await registrationResponse.json();
+  const created = registrationData.registration;
+  assert.equal(created.participantName, validRegistration.participantName);
+  assert.equal(created.age, validRegistration.age);
+  assert.match(created.registrationCode, /^DC-2026-[A-Z0-9]{6}$/);
+
   const validation = validateRegistrationInput(validRegistration);
   assert.equal(validation.valid, true);
-  const created = await db.createRegistration(validation.data);
-  assert.equal(created.participantName, validRegistration.participantName);
-
   await assert.rejects(
     db.createRegistration(validation.data),
     DuplicateRegistrationError
@@ -178,6 +216,15 @@ test('persists registrations and protects admin database operations with authent
 
   const sessionCookie = login.headers.get('set-cookie').split(';', 1)[0];
   assert.match(login.headers.get('set-cookie'), /HttpOnly/);
+  const sessionStatus = await authHandler(
+    new Request('https://portal.test/api/auth', {
+      headers: { Cookie: sessionCookie },
+    }),
+    {}
+  );
+  assert.equal(sessionStatus.status, 200);
+  assert.equal((await sessionStatus.json()).authenticated, true);
+
   const authenticatedHealth = await adminHandler(
     new Request('https://portal.test/api/admin?action=db-health', {
       headers: { Cookie: sessionCookie },
@@ -185,6 +232,56 @@ test('persists registrations and protects admin database operations with authent
     {}
   );
   assert.equal(authenticatedHealth.status, 200);
+  const healthData = await authenticatedHealth.json();
+  assert.equal(healthData.health.totalRegistrations, 1);
+
+  const listing = await adminHandler(
+    new Request('https://portal.test/api/admin', {
+      headers: { Cookie: sessionCookie },
+    }),
+    {}
+  );
+  assert.equal(listing.status, 200);
+  const listingData = await listing.json();
+  assert.equal(listingData.registrations.length, 1);
+  assert.equal(listingData.registrations[0].age, validRegistration.age);
+
+  const auditResponse = await adminHandler(
+    new Request('https://portal.test/api/admin?action=audit-logs', {
+      headers: { Cookie: sessionCookie },
+    }),
+    {}
+  );
+  assert.equal(auditResponse.status, 200);
+  assert.ok((await auditResponse.json()).logs.some((entry) => entry.eventType === 'REGISTRATION_CREATED'));
+
+  const exportResponse = await adminHandler(
+    new Request('https://portal.test/api/admin?action=export', {
+      headers: { Cookie: sessionCookie },
+    }),
+    {}
+  );
+  assert.equal(exportResponse.status, 200);
+  assert.match(exportResponse.headers.get('content-type'), /text\/csv/);
+  const exportCsv = await exportResponse.text();
+  assert.match(exportCsv, /Aarav Sharma/);
+  assert.match(exportCsv, /,"8","Class 4",/);
+
+  const checkInResponse = await adminHandler(
+    new Request('https://portal.test/api/admin', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: sessionCookie,
+        Origin: 'https://portal.test',
+        'X-CSRF-Token': loginData.csrfToken,
+      },
+      body: JSON.stringify({ id: created.id, checkedIn: true }),
+    }),
+    {}
+  );
+  assert.equal(checkInResponse.status, 200);
+  assert.equal((await checkInResponse.json()).registration.checkedIn, true);
 
   const mutationWithoutCsrf = await adminHandler(
     new Request('https://portal.test/api/admin', {
@@ -254,5 +351,38 @@ test('persists registrations and protects admin database operations with authent
     {}
   );
   assert.equal(newPasswordLogin.status, 200);
-  assert.equal((await newPasswordLogin.json()).authenticated, true);
+  const newPasswordLoginData = await newPasswordLogin.json();
+  assert.equal(newPasswordLoginData.authenticated, true);
+
+  const newSessionCookie = newPasswordLogin.headers.get('set-cookie').split(';', 1)[0];
+  const deleteResponse = await adminHandler(
+    new Request('https://portal.test/api/admin', {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: newSessionCookie,
+        Origin: 'https://portal.test',
+        'X-CSRF-Token': newPasswordLoginData.csrfToken,
+      },
+      body: JSON.stringify({ id: created.id }),
+    }),
+    {}
+  );
+  assert.equal(deleteResponse.status, 200);
+
+  const logoutResponse = await authHandler(
+    new Request('https://portal.test/api/auth', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: newSessionCookie,
+        Origin: 'https://portal.test',
+        'X-CSRF-Token': newPasswordLoginData.csrfToken,
+      },
+      body: JSON.stringify({ action: 'logout' }),
+    }),
+    {}
+  );
+  assert.equal(logoutResponse.status, 200);
+  assert.match(logoutResponse.headers.get('set-cookie'), /Max-Age=0/);
 });

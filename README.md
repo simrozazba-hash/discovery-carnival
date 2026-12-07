@@ -1,6 +1,6 @@
 # Discovery Carnival Registration Portal
 
-Registration and pass verification for Sri Sai Saraswathi Vidyaniketan School's Discovery Carnival. The official school logo is a required static asset at `public/assets/school-logo.png` and is shown on registration, issued passes, and the admin portal.
+Student registration and printable participant passes for Sri Sai Saraswathi Vidyaniketan School's Discovery Carnival. The official school logo is a required static asset at `public/assets/school-logo.png` and is shown on registration, issued passes, and the admin portal.
 
 ## Deploy to Netlify
 
@@ -10,7 +10,7 @@ Registration and pass verification for Sri Sai Saraswathi Vidyaniketan School's 
 4. Optionally set `ALLOWED_ORIGIN` to the exact deployed origin, such as `https://your-site.netlify.app`, with no trailing slash. Leave it unset when you need Netlify deploy-preview origins to work.
 5. Deploy, then open `/admin.html` and sign in with the generated credentials. The authenticated dashboard checks the active database connection and schema and provides registration, check-in, export, and audit-log controls.
 
-The form validates fields in the browser and again in the serverless function. Registration uses signed short-lived form tokens, a human check, same-origin checks, rate limits, honeypot detection, duplicate protection, and an audit log. Admin sessions use HttpOnly cookies, database-persisted scrypt password hashes, CSRF tokens, and rate limiting. Admins can change passwords from the dashboard; the new hash is saved in the active database and all existing sessions are invalidated. Environment variables cannot be changed by a Netlify function, so password updates are deliberately stored in the database rather than written back to `.env`.
+The form validates fields in the browser and again in the serverless function, including age (2-18 years). Registration uses signed short-lived form tokens, same-origin checks, rate limits, a honeypot, minimum-fill timing, duplicate protection, and an audit log. The participant pass is issued after registration; public pass lookup is not enabled. Admin sessions use HttpOnly cookies, database-persisted scrypt password hashes, CSRF tokens, and rate limiting. Admins can change passwords on a separate page; the new hash is saved in the active database and all existing sessions are invalidated. Environment variables cannot be changed by a Netlify function, so password updates are deliberately stored in the database rather than written back to `.env`.
 
 ## Local Verification
 

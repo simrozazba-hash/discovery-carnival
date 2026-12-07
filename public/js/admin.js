@@ -4,11 +4,10 @@ let currentUser = '';
 const loginSection = document.getElementById('login-section');
 const dashboardSection = document.getElementById('dashboard-section');
 const logoutBtn = document.getElementById('logout-btn');
+const changePasswordLink = document.getElementById('change-password-link');
 const loginForm = document.getElementById('login-form');
 const loginAlert = document.getElementById('login-alert');
 const adminAlert = document.getElementById('admin-alert');
-const passwordChangeForm = document.getElementById('password-change-form');
-const passwordChangeAlert = document.getElementById('password-change-alert');
 const dbHealthText = document.getElementById('db-health-text');
 const dbHealthBar = document.getElementById('db-health-bar');
 const sessionUserPill = document.getElementById('session-user-pill');
@@ -36,11 +35,13 @@ function setAuthenticatedView(authenticated, username = '') {
     loginSection.classList.add('hidden');
     dashboardSection.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
+    changePasswordLink.classList.remove('hidden');
     sessionUserPill.textContent = `Signed in: ${username}`;
   } else {
     csrfToken = '';
     dashboardSection.classList.add('hidden');
     logoutBtn.classList.add('hidden');
+    changePasswordLink.classList.add('hidden');
     loginSection.classList.remove('hidden');
   }
 }
@@ -97,7 +98,7 @@ function renderRegistrations(registrations, stats) {
   if (registrations.length === 0) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 9;
+    td.colSpan = 10;
     td.style.textAlign = 'center';
     td.style.color = 'var(--muted)';
     td.textContent = 'No student registrations match the current filters.';
@@ -112,6 +113,7 @@ function renderRegistrations(registrations, stats) {
     const cells = [
       r.registrationCode,
       r.participantName,
+      r.age ? String(r.age) : 'Unknown',
       r.classGrade,
       r.fatherName,
       r.contactNumber,
@@ -324,57 +326,6 @@ loginForm.addEventListener('submit', async (e) => {
   } finally {
     btn.disabled = false;
     btn.textContent = 'Sign In to Admin Portal';
-  }
-});
-
-passwordChangeForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  hideAlert(passwordChangeAlert);
-
-  const currentPassword = document.getElementById('current-admin-password').value;
-  const newPassword = document.getElementById('new-admin-password').value;
-  const confirmPassword = document.getElementById('confirm-admin-password').value;
-  if (newPassword.length < 8 || newPassword.length > 256) {
-    showAlert(passwordChangeAlert, 'error', 'The new password must be between 8 and 256 characters.');
-    return;
-  }
-  if (newPassword !== confirmPassword) {
-    showAlert(passwordChangeAlert, 'error', 'The new passwords do not match.');
-    return;
-  }
-
-  const button = document.getElementById('change-password-submit');
-  button.disabled = true;
-  button.textContent = 'Updating Password...';
-  try {
-    const res = await fetch('/api/auth', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-Token': csrfToken,
-      },
-      body: JSON.stringify({
-        action: 'change-password',
-        currentPassword,
-        newPassword,
-        confirmPassword,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      if (res.status === 401) setAuthenticatedView(false);
-      showAlert(passwordChangeAlert, 'error', data.error || 'Unable to change password.');
-      return;
-    }
-
-    passwordChangeForm.reset();
-    setAuthenticatedView(false);
-    showAlert(loginAlert, 'success', data.message);
-  } catch {
-    showAlert(passwordChangeAlert, 'error', 'Network error while changing password.');
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Update Password';
   }
 });
 

@@ -74,6 +74,11 @@ export function validateRegistrationInput(body) {
       'Participant name may only contain letters, spaces, periods, hyphens, and apostrophes.';
   }
 
+  const age = typeof body.age === 'number' ? body.age : Number(body.age);
+  if (!Number.isInteger(age) || age < 2 || age > 18) {
+    errors.age = 'Enter a valid age between 2 and 18 years.';
+  }
+
   const classGrade = collapseSpaces(body.classGrade);
   if (!classGrade) {
     errors.classGrade = 'Class / Grade is required.';
@@ -121,6 +126,7 @@ export function validateRegistrationInput(body) {
     data: {
       participantName,
       normalizedName: participantName.toLowerCase(),
+      age,
       classGrade,
       fatherName,
       contactNumber: phoneParsed.contactNumber,

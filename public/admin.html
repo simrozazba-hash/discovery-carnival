@@ -25,6 +25,9 @@
         </a>
         <div class="nav-links">
           <a class="nav-link" href="/">Registration Portal</a>
+          <a class="nav-link hidden" id="change-password-link" href="/change-password.html">
+            Change Password
+          </a>
           <button type="button" class="btn btn-secondary btn-sm hidden" id="logout-btn">
             Sign Out
           </button>
@@ -120,58 +123,6 @@
           </div>
         </div>
 
-        <section class="card" aria-labelledby="password-change-heading">
-          <div class="card-ribbon navy" id="password-change-heading">
-            Change Admin Password
-          </div>
-          <div class="card-body">
-            <div id="password-change-alert" class="alert hidden" role="alert"></div>
-            <form id="password-change-form" novalidate>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="current-admin-password">Current Password</label>
-                  <input
-                    type="password"
-                    id="current-admin-password"
-                    autocomplete="current-password"
-                    required
-                  />
-                </div>
-                <div class="field">
-                  <label for="new-admin-password">New Password</label>
-                  <input
-                    type="password"
-                    id="new-admin-password"
-                    autocomplete="new-password"
-                    minlength="8"
-                    maxlength="256"
-                    required
-                  />
-                </div>
-                <div class="field">
-                  <label for="confirm-admin-password">Confirm New Password</label>
-                  <input
-                    type="password"
-                    id="confirm-admin-password"
-                    autocomplete="new-password"
-                    minlength="8"
-                    maxlength="256"
-                    required
-                  />
-                </div>
-              </div>
-              <div style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
-                <button type="submit" class="btn btn-primary" id="change-password-submit">
-                  Update Password
-                </button>
-                <button type="reset" class="btn btn-secondary">
-                  Clear Fields
-                </button>
-              </div>
-            </form>
-          </div>
-        </section>
-
         <!-- Registrations Management Table -->
         <div class="card">
           <div class="card-ribbon navy">
@@ -222,6 +173,7 @@
                   <tr>
                     <th>Reg. Code</th>
                     <th>Participant Name</th>
+                    <th>Age</th>
                     <th>Class / Grade</th>
                     <th>Father's Name</th>
                     <th>Contact Number</th>
@@ -233,7 +185,7 @@
                 </thead>
                 <tbody id="registrations-tbody">
                   <tr>
-                    <td colspan="9" style="text-align: center; color: var(--muted);">
+                    <td colspan="10" style="text-align: center; color: var(--muted);">
                       Loading registrations...
                     </td>
                   </tr>

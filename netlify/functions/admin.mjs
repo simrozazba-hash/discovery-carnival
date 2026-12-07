@@ -37,6 +37,7 @@ export default async function handler(req, context) {
         const headers = [
           'Registration Code',
           'Participant Name',
+          'Age',
           'Class / Grade',
           "Father's Name",
           'Contact Number',
@@ -51,6 +52,7 @@ export default async function handler(req, context) {
             [
               r.registrationCode,
               r.participantName,
+              r.age || '',
               r.classGrade,
               r.fatherName,
               r.contactNumber,

@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS registrations (
   id UUID PRIMARY KEY,
   registration_code VARCHAR(32) NOT NULL UNIQUE,
   participant_name VARCHAR(100) NOT NULL,
+  age SMALLINT NOT NULL DEFAULT 0,
   class_grade VARCHAR(40) NOT NULL,
   father_name VARCHAR(100) NOT NULL,
   contact_number VARCHAR(16) NOT NULL,
@@ -18,6 +19,9 @@ CREATE TABLE IF NOT EXISTS registrations (
   client_ip_hash VARCHAR(64) NULL,
   CONSTRAINT uq_participant_phone UNIQUE (normalized_name, normalized_phone)
 );
+
+ALTER TABLE registrations
+  ADD COLUMN IF NOT EXISTS age SMALLINT NOT NULL DEFAULT 0;
 
 CREATE INDEX IF NOT EXISTS idx_registrations_created_at
   ON registrations (created_at DESC);

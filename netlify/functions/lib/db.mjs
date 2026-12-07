@@ -55,6 +55,7 @@ async function getPgPool() {
         id UUID PRIMARY KEY,
         registration_code VARCHAR(32) NOT NULL UNIQUE,
         participant_name VARCHAR(100) NOT NULL,
+        age SMALLINT NOT NULL DEFAULT 0,
         class_grade VARCHAR(40) NOT NULL,
         father_name VARCHAR(100) NOT NULL,
         contact_number VARCHAR(16) NOT NULL,
@@ -68,6 +69,7 @@ async function getPgPool() {
         client_ip_hash VARCHAR(64) NULL,
         CONSTRAINT uq_participant_phone UNIQUE (normalized_name, normalized_phone)
       );
+      ALTER TABLE registrations ADD COLUMN IF NOT EXISTS age SMALLINT NOT NULL DEFAULT 0;
       CREATE INDEX IF NOT EXISTS idx_registrations_created_at ON registrations (created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_registrations_code ON registrations (registration_code);
       CREATE INDEX IF NOT EXISTS idx_registrations_phone ON registrations (normalized_phone);
@@ -108,6 +110,7 @@ function mapPgRow(row) {
     id: row.id,
     registrationCode: row.registration_code,
     participantName: row.participant_name,
+    age: Number(row.age),
     classGrade: row.class_grade,
     fatherName: row.father_name,
     contactNumber: row.contact_number,
@@ -139,6 +142,7 @@ async function getSqliteDb() {
       id TEXT PRIMARY KEY,
       registration_code TEXT NOT NULL UNIQUE,
       participant_name TEXT NOT NULL,
+      age INTEGER NOT NULL DEFAULT 0,
       class_grade TEXT NOT NULL,
       father_name TEXT NOT NULL,
       contact_number TEXT NOT NULL,
@@ -180,6 +184,10 @@ async function getSqliteDb() {
       locked_until INTEGER NOT NULL DEFAULT 0
     );
   `);
+  const registrationColumns = sqliteDb.prepare('PRAGMA table_info(registrations)').all();
+  if (!registrationColumns.some((column) => column.name === 'age')) {
+    sqliteDb.exec('ALTER TABLE registrations ADD COLUMN age INTEGER NOT NULL DEFAULT 0');
+  }
   return sqliteDb;
 }
 
@@ -188,6 +196,7 @@ function mapSqliteRow(row) {
     id: row.id,
     registrationCode: row.registration_code,
     participantName: row.participant_name,
+    age: Number(row.age),
     classGrade: row.class_grade,
     fatherName: row.father_name,
     contactNumber: row.contact_number,
@@ -318,15 +327,16 @@ export const db = {
       try {
         const res = await pool.query(
           `INSERT INTO registrations (
-            id, registration_code, participant_name, class_grade, father_name,
+            id, registration_code, participant_name, age, class_grade, father_name,
             contact_number, normalized_phone, normalized_name, school_name,
             created_at, client_ip_hash
-          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
           RETURNING *`,
           [
             id,
             registrationCode,
             data.participantName,
+            data.age,
             data.classGrade,
             data.fatherName,
             data.contactNumber,
@@ -358,6 +368,7 @@ export const db = {
         id,
         registrationCode,
         participantName: data.participantName,
+        age: data.age,
         classGrade: data.classGrade,
         fatherName: data.fatherName,
         contactNumber: data.contactNumber,
@@ -383,15 +394,16 @@ export const db = {
       sqlite
         .prepare(
           `INSERT INTO registrations (
-            id, registration_code, participant_name, class_grade, father_name,
+            id, registration_code, participant_name, age, class_grade, father_name,
             contact_number, normalized_phone, normalized_name, school_name,
             created_at, client_ip_hash
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .run(
           id,
           registrationCode,
           data.participantName,
+          data.age,
           data.classGrade,
           data.fatherName,
           data.contactNumber,
@@ -405,6 +417,7 @@ export const db = {
         id,
         registrationCode,
         participantName: data.participantName,
+        age: data.age,
         classGrade: data.classGrade,
         fatherName: data.fatherName,
         contactNumber: data.contactNumber,
@@ -490,7 +503,7 @@ export const db = {
       if (status === 'checked_in' && !r.checkedIn) return false;
       if (status === 'pending' && r.checkedIn) return false;
       if (q) {
-        const hay = `${r.registrationCode} ${r.participantName} ${r.fatherName} ${r.contactNumber} ${r.normalizedPhone} ${r.schoolName} ${r.classGrade}`.toLowerCase();
+        const hay = `${r.registrationCode} ${r.participantName} ${r.age || ''} ${r.fatherName} ${r.contactNumber} ${r.normalizedPhone} ${r.schoolName} ${r.classGrade}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;

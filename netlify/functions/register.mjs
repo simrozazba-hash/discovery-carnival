@@ -58,17 +58,6 @@ export default async function handler(req, context) {
       });
     }
 
-    // Verify human math challenge
-    const providedAnswer = Number(String(body?.challengeAnswer ?? '').trim());
-    if (!Number.isInteger(providedAnswer) || providedAnswer !== tokenPayload.expectedAnswer) {
-      return jsonResponse(400, {
-        error: 'Security verification answer is incorrect. Please check and try again.',
-        errors: {
-          challengeAnswer: 'Incorrect security answer. Please solve the addition check.',
-        },
-      });
-    }
-
     // Strict input & business logic validation
     const validation = validateRegistrationInput(body);
     if (!validation.valid) {
@@ -102,6 +91,7 @@ export default async function handler(req, context) {
         id: record.id,
         registrationCode: record.registrationCode,
         participantName: record.participantName,
+        age: record.age,
         classGrade: record.classGrade,
         fatherName: record.fatherName,
         contactNumber: record.contactNumber,

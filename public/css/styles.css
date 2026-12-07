@@ -383,56 +383,6 @@ body {
   background: #bae6fd;
 }
 
-/* Security Verification Box */
-.security-box {
-  background: #f8fafc;
-  border: 1.5px solid #cbd5e1;
-  border-radius: var(--radius-md);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.security-box-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.security-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--emerald);
-  background: var(--emerald-light);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.challenge-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.challenge-prompt {
-  font-weight: 700;
-  color: var(--navy);
-  font-size: 0.95rem;
-}
-
-.challenge-input {
-  width: 110px !important;
-  text-align: center;
-  font-weight: 700;
-}
-
 .consent-label {
   display: flex !important;
   align-items: flex-start !important;
@@ -633,6 +583,11 @@ body {
   margin: 24px auto;
 }
 
+.password-change-wrap {
+  max-width: 560px;
+  margin: 32px auto;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -700,13 +655,16 @@ body {
 }
 
 .table-wrap {
-  overflow-x: auto;
+  max-height: min(62vh, 560px);
+  overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
 }
 
 table {
   width: 100%;
+  min-width: 860px;
   border-collapse: collapse;
   font-size: 0.88rem;
 }
@@ -720,6 +678,9 @@ td {
 }
 
 th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   background: #f8fafc;
   color: var(--navy);
   font-weight: 700;
@@ -782,9 +743,12 @@ tr:hover td {
 
   .event-strip,
   .form-grid,
-  .pass-details,
-  .stats-grid {
+  .pass-details {
     grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .pass-header {
@@ -797,6 +761,58 @@ tr:hover td {
   }
 }
 
+@media (max-width: 600px) {
+  .container {
+    padding: 12px 10px 32px;
+  }
+
+  .top-nav {
+    border-radius: 16px;
+    padding: 10px 12px;
+  }
+
+  .nav-brand {
+    font-size: 0.82rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .nav-link,
+  .nav-btn {
+    padding: 7px 10px;
+    font-size: 0.82rem;
+  }
+
+  .card-body {
+    padding: 18px 14px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar input,
+  .toolbar select {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .btn {
+    padding: 10px 14px;
+  }
+
+  .pass-card {
+    padding: 16px;
+  }
+
+  .pass-seal {
+    align-items: flex-start;
+  }
+}
+
 @media print {
   body {
     background: #ffffff;
@@ -805,7 +821,6 @@ tr:hover td {
   .top-nav,
   .no-print,
   #registration-form-section,
-  #verify-pass-section,
   .site-footer {
     display: none !important;
   }
