@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Portal | Sri Sai Saraswathi Vidyaniketan School</title>
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <nav class="top-nav" aria-label="Admin Navigation">
+        <a class="nav-brand" href="/">
+          <img
+            src="/assets/school-logo.png"
+            alt="Sri Sai Saraswathi Vidyaniketan School Official Logo"
+          />
+          <span>Sri Sai Saraswathi Vidyaniketan School &mdash; Admin</span>
+        </a>
+        <div class="nav-links">
+          <a class="nav-link" href="/">Registration Portal</a>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="logout-btn">
+            Sign Out
+          </button>
+        </div>
+      </nav>
+
+      <!-- Admin Login Card -->
+      <section id="login-section" class="login-wrapper card">
+        <div class="card-ribbon navy">
+          Authorized Admin Sign-In
+        </div>
+        <div class="card-body">
+          <div style="text-align: center; margin-bottom: 18px;">
+            <img
+              src="/assets/school-logo.png"
+              alt="Sri Sai Saraswathi Vidyaniketan School Mandatory Logo"
+              style="height: 88px; width: auto;"
+            />
+            <p style="color: var(--muted); font-size: 0.88rem; margin: 8px 0 0;">
+              Discovery Carnival Administration &amp; Database Verification Portal
+            </p>
+          </div>
+
+          <div id="login-alert" class="alert hidden" role="alert"></div>
+
+          <form id="login-form" novalidate>
+            <div class="field" style="margin-bottom: 14px;">
+              <label for="admin-username">Admin Username</label>
+              <input
+                type="text"
+                id="admin-username"
+                name="username"
+                autocomplete="username"
+                placeholder="Enter admin username"
+                required
+              />
+            </div>
+
+            <div class="field" style="margin-bottom: 18px;">
+              <label for="admin-password">Password</label>
+              <input
+                type="password"
+                id="admin-password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="Enter admin password"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="login-submit-btn" style="width: 100%;">
+              Sign In to Admin Portal
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Authenticated Admin Dashboard -->
+      <section id="dashboard-section" class="hidden">
+        <!-- Database Health Check Bar -->
+        <div class="db-health-bar" id="db-health-bar">
+          <div>
+            <strong style="color: #065f46;">Database Check:</strong>
+            <span id="db-health-text">Checking database connection...</span>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="status-pill checked" id="session-user-pill">Admin</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="recheck-db-btn">
+              Re-check Database
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-alert" class="alert hidden" role="alert"></div>
+
+        <!-- KPI Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Registered</div>
+            <div class="stat-value" id="stat-total">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Checked In (Venue)</div>
+            <div class="stat-value" id="stat-checked">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending Arrival</div>
+            <div class="stat-value" id="stat-pending">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Participating Schools</div>
+            <div class="stat-value" id="stat-schools">0</div>
+          </div>
+        </div>
+
+        <section class="card" aria-labelledby="password-change-heading">
+          <div class="card-ribbon navy" id="password-change-heading">
+            Change Admin Password
+          </div>
+          <div class="card-body">
+            <div id="password-change-alert" class="alert hidden" role="alert"></div>
+            <form id="password-change-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="current-admin-password">Current Password</label>
+                  <input
+                    type="password"
+                    id="current-admin-password"
+                    autocomplete="current-password"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label for="new-admin-password">New Password</label>
+                  <input
+                    type="password"
+                    id="new-admin-password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxlength="256"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label for="confirm-admin-password">Confirm New Password</label>
+                  <input
+                    type="password"
+                    id="confirm-admin-password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxlength="256"
+                    required
+                  />
+                </div>
+              </div>
+              <div style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary" id="change-password-submit">
+                  Update Password
+                </button>
+                <button type="reset" class="btn btn-secondary">
+                  Clear Fields
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Registrations Management Table -->
+        <div class="card">
+          <div class="card-ribbon navy">
+            Registered Students Directory
+          </div>
+          <div class="card-body">
+            <div class="toolbar">
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Search by code, participant, father, mobile, or school..."
+              />
+              <select id="filter-class" aria-label="Filter by Class">
+                <option value="all">All Classes</option>
+                <option value="Playgroup">Playgroup</option>
+                <option value="Nursery">Nursery</option>
+                <option value="LKG">LKG</option>
+                <option value="UKG">UKG</option>
+                <option value="Class 1">Class 1</option>
+                <option value="Class 2">Class 2</option>
+                <option value="Class 3">Class 3</option>
+                <option value="Class 4">Class 4</option>
+                <option value="Class 5">Class 5</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 10">Class 10</option>
+                <option value="Class 11">Class 11</option>
+                <option value="Class 12">Class 12</option>
+              </select>
+              <select id="filter-status" aria-label="Filter by Check-in Status">
+                <option value="all">All Statuses</option>
+                <option value="checked_in">Checked In</option>
+                <option value="pending">Pending</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="refresh-table-btn">
+                Refresh
+              </button>
+              <button type="button" class="btn btn-success btn-sm" id="export-csv-btn">
+                Export CSV
+              </button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Reg. Code</th>
+                    <th>Participant Name</th>
+                    <th>Class / Grade</th>
+                    <th>Father's Name</th>
+                    <th>Contact Number</th>
+                    <th>School Name</th>
+                    <th>Status</th>
+                    <th>Registered At</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="registrations-tbody">
+                  <tr>
+                    <td colspan="9" style="text-align: center; color: var(--muted);">
+                      Loading registrations...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audit Logs Card -->
+        <div class="card">
+          <div class="card-ribbon">
+            Security &amp; Activity Audit Log
+          </div>
+          <div class="card-body">
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="refresh-audit-btn">
+                Refresh Logs
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Event</th>
+                    <th>Actor</th>
+                    <th>Target</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; color: var(--muted);">
+                      Loading audit logs...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="footer-org">
+          Sri Sai Saraswathi Vidyaniketan School &bull; Yousufguda, Hyderabad
+        </div>
+        <div>
+          Protected by HttpOnly Signed Sessions, Scrypt Password Hashing, CSRF Tokens &amp; Rate Limiting
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/js/admin.js"></script>
+  </body>
+</html>

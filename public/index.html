@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discovery Carnival Registration | Sri Sai Saraswathi Vidyaniketan School</title>
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Navigation -->
+      <nav class="top-nav" aria-label="Primary Navigation">
+        <a class="nav-brand" href="/">
+          <img
+            src="/assets/school-logo.png"
+            alt="Sri Sai Saraswathi Vidyaniketan School Official Logo"
+          />
+          <span>Sri Sai Saraswathi Vidyaniketan School</span>
+        </a>
+        <div class="nav-links">
+          <button type="button" class="nav-btn active" id="tab-register">
+            Register Student
+          </button>
+          <button type="button" class="nav-btn" id="tab-verify">
+            Verify Pass
+          </button>
+          <a class="nav-link nav-link-admin" href="/admin.html">
+            Admin Login
+          </a>
+        </div>
+      </nav>
+
+      <!-- Mandatory Branded Carnival Header -->
+      <header class="carnival-hero">
+        <div class="hero-grid">
+          <div class="logo-badge" title="Cygnets Play & Pre School">
+            <img
+              src="/assets/cygnets-logo.png"
+              alt="Cygnets Play and Pre School Logo"
+            />
+          </div>
+
+          <div class="hero-center">
+            <div class="school-pill">
+              Sri Sai Saraswathi Vidyaniketan School &bull; Yousufguda, Hyderabad
+            </div>
+            <h1 class="carnival-title">DISCOVERY CARNIVAL</h1>
+            <div class="carnival-subtitle">Beyond the Classroom</div>
+            <p class="hero-tagline">
+              Join us for an exciting evening of fun, creativity, learning and discovery!
+            </p>
+          </div>
+
+          <div
+            class="logo-badge mandatory-logo"
+            title="Mandatory Official School Logo - Sri Sai Saraswathi Vidyaniketan School"
+          >
+            <img
+              src="/assets/school-logo.png"
+              alt="Sri Sai Saraswathi Vidyaniketan School Mandatory Logo"
+            />
+          </div>
+        </div>
+
+        <div class="event-strip" aria-label="Event Details">
+          <div class="event-chip">
+            <div class="event-chip-icon" aria-hidden="true">&#128197;</div>
+            <div>
+              <div class="event-chip-label">Date</div>
+              <div class="event-chip-value">12th December</div>
+            </div>
+          </div>
+          <div class="event-chip">
+            <div class="event-chip-icon" aria-hidden="true">&#128338;</div>
+            <div>
+              <div class="event-chip-label">Time</div>
+              <div class="event-chip-value">5:00 PM &ndash; 8:00 PM</div>
+            </div>
+          </div>
+          <div class="event-chip">
+            <div class="event-chip-icon" aria-hidden="true">&#128205;</div>
+            <div>
+              <div class="event-chip-label">Venue</div>
+              <div class="event-chip-value">Janapriya Apartments</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Section 1: Registration Form -->
+      <section id="registration-form-section" class="card" aria-labelledby="form-heading">
+        <div class="card-ribbon" id="form-heading">
+          Participant Registration Form
+        </div>
+        <div class="card-body">
+          <div id="form-alert" class="alert hidden" role="alert"></div>
+
+          <form id="registration-form" novalidate autocomplete="on">
+            <!-- Bot Honeypot -->
+            <div class="sr-only-honeypot" aria-hidden="true">
+              <label for="website">Leave this field blank</label>
+              <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form-grid">
+              <div class="field" id="field-participantName">
+                <label for="participantName">
+                  1. Name of the Participant <span class="req-star">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="participantName"
+                  name="participantName"
+                  placeholder="Enter student's full name"
+                  maxlength="80"
+                  required
+                />
+                <div class="field-error" id="err-participantName"></div>
+              </div>
+
+              <div class="field" id="field-classGrade">
+                <label for="classGrade">
+                  2. Class / Grade <span class="req-star">*</span>
+                </label>
+                <select id="classGrade" name="classGrade" required>
+                  <option value="">-- Select Class / Grade --</option>
+                  <option value="Playgroup">Playgroup</option>
+                  <option value="Nursery">Nursery</option>
+                  <option value="LKG">LKG</option>
+                  <option value="UKG">UKG</option>
+                  <option value="Class 1">Class 1</option>
+                  <option value="Class 2">Class 2</option>
+                  <option value="Class 3">Class 3</option>
+                  <option value="Class 4">Class 4</option>
+                  <option value="Class 5">Class 5</option>
+                  <option value="Class 6">Class 6</option>
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 8">Class 8</option>
+                  <option value="Class 9">Class 9</option>
+                  <option value="Class 10">Class 10</option>
+                  <option value="Class 11">Class 11</option>
+                  <option value="Class 12">Class 12</option>
+                </select>
+                <div class="field-error" id="err-classGrade"></div>
+              </div>
+
+              <div class="field" id="field-fatherName">
+                <label for="fatherName">
+                  3. Father's Name <span class="req-star">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="fatherName"
+                  name="fatherName"
+                  placeholder="Enter father's full name"
+                  maxlength="80"
+                  required
+                />
+                <div class="field-error" id="err-fatherName"></div>
+              </div>
+
+              <div class="field" id="field-contactNumber">
+                <label for="contactNumber">
+                  4. Contact Number <span class="req-star">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="contactNumber"
+                  name="contactNumber"
+                  placeholder="10-digit mobile number (e.g. 9876543210)"
+                  inputmode="numeric"
+                  maxlength="16"
+                  required
+                />
+                <div class="field-error" id="err-contactNumber"></div>
+              </div>
+
+              <div class="field full" id="field-schoolName">
+                <label for="schoolName">
+                  5. School Name <span class="req-star">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="schoolName"
+                  name="schoolName"
+                  placeholder="Enter participant's school name"
+                  maxlength="120"
+                  required
+                />
+                <div class="quick-fill-row">
+                  <button type="button" class="chip-btn" id="fill-sssvs">
+                    Use Sri Sai Saraswathi Vidyaniketan School
+                  </button>
+                  <button type="button" class="chip-btn" id="fill-cygnets">
+                    Use Cygnets Play &amp; Pre School
+                  </button>
+                </div>
+                <div class="field-error" id="err-schoolName"></div>
+              </div>
+
+              <!-- Human & Token Security Verification -->
+              <div class="field full" id="field-challengeAnswer">
+                <div class="security-box">
+                  <div class="security-box-header">
+                    <span class="security-badge">
+                      &#128274; Authorized &amp; Token-Verified Form
+                    </span>
+                    <button type="button" class="btn btn-secondary btn-sm" id="refresh-challenge">
+                      Refresh Check
+                    </button>
+                  </div>
+                  <div class="challenge-row">
+                    <span class="challenge-prompt" id="challenge-question">
+                      Loading security verification...
+                    </span>
+                    <input
+                      type="number"
+                      id="challengeAnswer"
+                      name="challengeAnswer"
+                      class="challenge-input"
+                      placeholder="Answer"
+                      required
+                    />
+                  </div>
+                  <div class="field-error" id="err-challengeAnswer"></div>
+                </div>
+              </div>
+
+              <!-- Parent/Participant Declaration -->
+              <div class="field full" id="field-consent">
+                <label class="consent-label" for="consent">
+                  <input type="checkbox" id="consent" name="consent" required />
+                  <span>
+                    I confirm that the participant details provided above are accurate for the
+                    Discovery Carnival at Janapriya Apartments (12th December, 5:00 PM &ndash; 8:00 PM).
+                  </span>
+                </label>
+                <div class="field-error" id="err-consent"></div>
+              </div>
+            </div>
+
+            <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <button type="submit" class="btn btn-primary" id="submit-btn">
+                Verify &amp; Register Participant
+              </button>
+              <button type="reset" class="btn btn-secondary" id="reset-btn">
+                Clear Form
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Section 2: Issued Participant Pass (Shown after successful registration) -->
+      <section id="pass-section" class="card hidden" aria-live="polite">
+        <div class="card-ribbon navy">
+          Verified Carnival Participant Pass
+        </div>
+        <div class="card-body">
+          <div class="alert alert-success no-print">
+            Registration verified and recorded in the school database! Please keep your Registration Code or print this pass for entry at Janapriya Apartments.
+          </div>
+
+          <div class="pass-card" id="printable-pass">
+            <div class="pass-header">
+              <img
+                src="/assets/school-logo.png"
+                alt="Sri Sai Saraswathi Vidyaniketan School Official Logo"
+                class="pass-header-logo"
+              />
+              <div>
+                <div style="font-weight: 800; color: var(--navy); font-size: 1.05rem;">
+                  DISCOVERY CARNIVAL &mdash; Beyond the Classroom
+                </div>
+                <div style="color: var(--muted); font-size: 0.86rem;">
+                  12th December &bull; 5:00 PM &ndash; 8:00 PM &bull; Janapriya Apartments
+                </div>
+              </div>
+              <div class="pass-code-box">
+                <div class="pass-code-label">Registration Code</div>
+                <div class="pass-code-value" id="pass-code">DC-2026-XXXXXX</div>
+              </div>
+            </div>
+
+            <div class="pass-details">
+              <div>
+                <div class="pass-item-label">Name of the Participant</div>
+                <div class="pass-item-value" id="pass-name"></div>
+              </div>
+              <div>
+                <div class="pass-item-label">Class / Grade</div>
+                <div class="pass-item-value" id="pass-class"></div>
+              </div>
+              <div>
+                <div class="pass-item-label">Father's Name</div>
+                <div class="pass-item-value" id="pass-father"></div>
+              </div>
+              <div>
+                <div class="pass-item-label">Contact Number</div>
+                <div class="pass-item-value" id="pass-phone"></div>
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <div class="pass-item-label">School Name</div>
+                <div class="pass-item-value" id="pass-school"></div>
+              </div>
+            </div>
+
+            <div class="pass-seal">
+              <span><strong>Authenticated Entry Seal:</strong> <code id="pass-sig"></code></span>
+              <span>Organised by Sri Sai Saraswathi Vidyaniketan School, Yousufguda</span>
+            </div>
+          </div>
+
+          <div class="pass-actions no-print">
+            <button type="button" class="btn btn-primary" id="print-pass-btn">
+              Print / Save Pass as PDF
+            </button>
+            <button type="button" class="btn btn-secondary" id="register-another-btn">
+              Register Another Participant
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Verify Existing Pass -->
+      <section id="verify-pass-section" class="card hidden" aria-labelledby="verify-heading">
+        <div class="card-ribbon navy" id="verify-heading">
+          Verify Existing Registration Pass
+        </div>
+        <div class="card-body">
+          <div id="verify-alert" class="alert hidden" role="alert"></div>
+          <form id="verify-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="verify-code">Registration Code <span class="req-star">*</span></label>
+                <input
+                  type="text"
+                  id="verify-code"
+                  placeholder="e.g. DC-2026-AB12CD"
+                  maxlength="20"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="verify-phone4">Last 4 Digits of Contact Number <span class="req-star">*</span></label>
+                <input
+                  type="text"
+                  id="verify-phone4"
+                  placeholder="e.g. 3210"
+                  inputmode="numeric"
+                  maxlength="4"
+                  required
+                />
+              </div>
+            </div>
+            <div style="margin-top: 16px;">
+              <button type="submit" class="btn btn-primary" id="verify-submit-btn">
+                Verify Registration
+              </button>
+            </div>
+          </form>
+
+          <div id="verify-result" class="pass-card hidden" style="margin-top: 20px;"></div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="footer-org">
+          Organised by: Sri Sai Saraswathi Vidyaniketan School, Yousufguda, Hyderabad
+        </div>
+        <div>
+          Authorized Student Registration Portal &bull; Secured with Signed Form Verification &amp; Database Integrity Checks
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/js/register.js"></script>
+  </body>
+</html>
