@@ -95,6 +95,31 @@ test('verifies signed tokens and rejects tampering and expiration', () => {
   assert.equal(verifyToken(signToken({ exp: Date.now() - 1 }, secret), secret), null);
 });
 
+test('resetting an admin credential is persisted and idempotent', async (t) => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'admin-reset-test-'));
+  const priorDbPath = process.env.LOCAL_DB_PATH;
+  process.env.LOCAL_DB_PATH = path.join(tempDir, 'reset.sqlite');
+  delete process.env.VERCEL;
+
+  t.after(async () => {
+    await db.closeForTests();
+    fs.rmSync(tempDir, { recursive: true, force: true });
+    if (priorDbPath === undefined) delete process.env.LOCAL_DB_PATH;
+    else process.env.LOCAL_DB_PATH = priorDbPath;
+  });
+
+  const firstHash = hashPassword('reset-password-one');
+  const first = await db.resetAdminCredential(firstHash);
+  const repeated = await db.resetAdminCredential(firstHash);
+  assert.equal(repeated.version, first.version);
+
+  const secondHash = hashPassword('reset-password-two');
+  const second = await db.resetAdminCredential(secondHash);
+  assert.equal(second.version, first.version + 1);
+  assert.equal(verifyPassword('reset-password-one', { adminPasswordHash: second.passwordHash }), false);
+  assert.equal(verifyPassword('reset-password-two', { adminPasswordHash: second.passwordHash }), true);
+});
+
 test('binds CSRF tokens to the session identifier and secret', () => {
   const secret = 'test-secret-with-more-than-thirty-two-characters';
   const csrfToken = deriveCsrfToken('session-a', secret);

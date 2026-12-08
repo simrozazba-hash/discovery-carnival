@@ -118,7 +118,9 @@ export default async function handler(req, context) {
         );
       }
 
-      const credential = await db.getAdminCredential(config.adminPasswordHash);
+      let credential = config.adminPasswordResetHash
+        ? await db.resetAdminCredential(config.adminPasswordResetHash)
+        : await db.getAdminCredential(config.adminPasswordHash);
       if (
         !credential ||
         !verifyPassword(currentPassword, { adminPasswordHash: credential.passwordHash })
@@ -208,7 +210,9 @@ export default async function handler(req, context) {
       );
     }
 
-    const credential = await db.getAdminCredential(config.adminPasswordHash);
+    const credential = config.adminPasswordResetHash
+      ? await db.resetAdminCredential(config.adminPasswordResetHash)
+      : await db.getAdminCredential(config.adminPasswordHash);
     const userMatches = constantTimeEquals(username, config.adminUsername);
     const passMatches =
       credential && verifyPassword(password, { adminPasswordHash: credential.passwordHash });

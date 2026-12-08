@@ -180,6 +180,33 @@ export const db = {
     return row ? { passwordHash: row.password_hash, version: row.version } : null;
   },
 
+  async resetAdminCredential(passwordHash) {
+    if (detectBackend() === 'vercel-blob') {
+      const key = 'admin/credentials.json';
+      const stored = await getVercelBlob(key);
+      if (stored?.value?.passwordHash === passwordHash) {
+        return stored.value;
+      }
+      const version = stored ? Number(stored.value.version || 1) + 1 : 1;
+      const credential = { passwordHash, version, updatedAt: new Date().toISOString() };
+      await putVercelBlob(key, credential, stored ? { etag: stored.etag } : { allowOverwrite: false });
+      return credential;
+    }
+
+    const sqlite = await getSqliteDb();
+    const existing = sqlite.prepare('SELECT password_hash, version FROM admin_credentials WHERE id = 1').get();
+    if (existing?.password_hash === passwordHash) {
+      return { passwordHash: existing.password_hash, version: existing.version };
+    }
+    const version = existing ? Number(existing.version) + 1 : 1;
+    sqlite.prepare(`INSERT INTO admin_credentials (id, password_hash, version, updated_at)
+      VALUES (1, ?, ?, ?)
+      ON CONFLICT (id) DO UPDATE SET password_hash = excluded.password_hash,
+        version = excluded.version,
+        updated_at = excluded.updated_at`).run(passwordHash, version, new Date().toISOString());
+    return { passwordHash, version };
+  },
+
   async updateAdminPasswordHash(passwordHash, expectedVersion) {
     if (detectBackend() === 'vercel-blob') {
       const key = 'admin/credentials.json';

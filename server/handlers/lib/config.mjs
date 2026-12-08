@@ -57,8 +57,9 @@ export function getSecurityConfig({ requireAdmin = false } = {}) {
 
   const adminUsername = (process.env.ADMIN_USERNAME || 'admin').trim();
   const adminPasswordHash = (process.env.ADMIN_PASSWORD_HASH || '').trim();
+  const adminPasswordResetHash = (process.env.ADMIN_PASSWORD_RESET_HASH || '').trim();
 
-  if (requireAdmin && !adminPasswordHash) {
+  if (requireAdmin && !adminPasswordHash && !adminPasswordResetHash) {
     throw new ConfigError(
       'Admin authentication is not configured: set ADMIN_PASSWORD_HASH in Vercel environment variables.'
     );
@@ -68,6 +69,7 @@ export function getSecurityConfig({ requireAdmin = false } = {}) {
     sessionSecret,
     adminUsername,
     adminPasswordHash,
+    adminPasswordResetHash,
     allowedOrigin: (process.env.ALLOWED_ORIGIN || '').trim(),
     isProduction: process.env.VERCEL === '1' || process.env.NODE_ENV === 'production',
   };
