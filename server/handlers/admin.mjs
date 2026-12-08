@@ -1,6 +1,6 @@
 import { ConfigError } from './lib/config.mjs';
 import { hashIdentifier } from './lib/crypto.mjs';
-import { db } from './lib/db.mjs';
+import { db } from './lib/db-vercel.mjs';
 import { getClientIp, jsonResponse, parseJsonBody, requireAdminAuth } from './lib/http.mjs';
 import { escapeCsvCell } from './lib/validation.mjs';
 

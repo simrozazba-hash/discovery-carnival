@@ -8,7 +8,7 @@ import {
   signToken,
   verifyPassword,
 } from './lib/crypto.mjs';
-import { db } from './lib/db.mjs';
+import { db } from './lib/db-vercel.mjs';
 import {
   buildSessionCookie,
   clearSessionCookie,

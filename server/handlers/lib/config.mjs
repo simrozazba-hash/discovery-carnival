@@ -9,7 +9,7 @@ let envLoaded = false;
 export function loadLocalEnvOnce() {
   if (envLoaded) return;
   envLoaded = true;
-  if (process.env.NETLIFY === 'true') return;
+  if (process.env.VERCEL === '1') return;
 
   const envPath = path.resolve(process.cwd(), '.env');
   if (!fs.existsSync(envPath)) return;
@@ -59,9 +59,9 @@ export function getSecurityConfig({ requireAdmin = false } = {}) {
     process.env.BLOB_READ_WRITE_TOKEN ||
       (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN)
   );
-  if (process.env.VERCEL === '1' && !process.env.DATABASE_URL && !hasVercelBlobAuth) {
+  if (process.env.VERCEL === '1' && !hasVercelBlobAuth) {
     throw new ConfigError(
-      'Storage configuration incomplete: connect a private Vercel Blob store or set BLOB_READ_WRITE_TOKEN.'
+      'Private storage is not connected. Create a private Vercel Blob store and connect it to this project, then redeploy.'
     );
   }
 
@@ -70,7 +70,7 @@ export function getSecurityConfig({ requireAdmin = false } = {}) {
 
   if (requireAdmin && !adminPasswordHash) {
     throw new ConfigError(
-      'Admin authentication is not configured: set ADMIN_PASSWORD_HASH (recommended) in Netlify environment variables.'
+      'Admin authentication is not configured: set ADMIN_PASSWORD_HASH in Vercel environment variables.'
     );
   }
 
@@ -79,6 +79,6 @@ export function getSecurityConfig({ requireAdmin = false } = {}) {
     adminUsername,
     adminPasswordHash,
     allowedOrigin: (process.env.ALLOWED_ORIGIN || '').trim(),
-    isProduction: process.env.NETLIFY === 'true' || process.env.NODE_ENV === 'production',
+    isProduction: process.env.VERCEL === '1' || process.env.NODE_ENV === 'production',
   };
 }

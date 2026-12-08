@@ -1,6 +1,6 @@
 import { getSecurityConfig } from './config.mjs';
 import { verifyToken, verifyCsrfToken, deriveCsrfToken } from './crypto.mjs';
-import { db } from './db.mjs';
+import { db } from './db-vercel.mjs';
 
 export const ADMIN_COOKIE_NAME = 'dc_admin_session';
 
@@ -26,8 +26,8 @@ export function getClientIp(req, context) {
   if (context && context.ip) return context.ip;
   const xff = req.headers.get('x-forwarded-for');
   if (xff) return xff.split(',')[0].trim();
-  const netlifyIp = req.headers.get('x-nf-client-connection-ip');
-  if (netlifyIp) return netlifyIp.trim();
+  const vercelIp = req.headers.get('x-vercel-forwarded-for');
+  if (vercelIp) return vercelIp.split(',')[0].trim();
   return '127.0.0.1';
 }
 

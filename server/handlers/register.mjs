@@ -1,6 +1,6 @@
 import { ConfigError, getSecurityConfig } from './lib/config.mjs';
 import { createPassSignature, hashIdentifier, verifyToken } from './lib/crypto.mjs';
-import { db, DuplicateRegistrationError } from './lib/db.mjs';
+import { db, DuplicateRegistrationError } from './lib/db-vercel.mjs';
 import { getClientIp, jsonResponse, parseJsonBody, verifySameOrigin } from './lib/http.mjs';
 import { validateRegistrationInput } from './lib/validation.mjs';
 

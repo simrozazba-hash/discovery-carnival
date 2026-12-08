@@ -10,17 +10,17 @@ import {
   verifyCsrfToken,
   verifyPassword,
   verifyToken,
-} from '../netlify/functions/lib/crypto.mjs';
-import { db, DuplicateRegistrationError } from '../netlify/functions/lib/db.mjs';
+} from '../server/handlers/lib/crypto.mjs';
+import { db, DuplicateRegistrationError } from '../server/handlers/lib/db-vercel.mjs';
 import {
   escapeCsvCell,
   normalizePhoneNumber,
   validateRegistrationInput,
-} from '../netlify/functions/lib/validation.mjs';
-import authHandler from '../netlify/functions/auth.mjs';
-import adminHandler from '../netlify/functions/admin.mjs';
-import formTokenHandler from '../netlify/functions/form-token.mjs';
-import registerHandler from '../netlify/functions/register.mjs';
+} from '../server/handlers/lib/validation.mjs';
+import authHandler from '../server/handlers/auth.mjs';
+import adminHandler from '../server/handlers/admin.mjs';
+import formTokenHandler from '../server/handlers/form-token.mjs';
+import registerHandler from '../server/handlers/register.mjs';
 import { adaptHandler } from '../vercel/adapter.mjs';
 
 const validRegistration = {
@@ -36,11 +36,6 @@ const validRegistration = {
 test('includes the mandatory official school logo asset', () => {
   const logoPath = new URL('../public/assets/school-logo.png', import.meta.url);
   assert.equal(fs.existsSync(logoPath), true);
-});
-
-test('does not expose the retired public pass-verification endpoint', () => {
-  const endpointPath = new URL('../netlify/functions/verify-pass.mjs', import.meta.url);
-  assert.equal(fs.existsSync(endpointPath), false);
 });
 
 test('normalizes valid Indian mobile numbers and rejects invalid numbers', () => {
@@ -110,9 +105,7 @@ test('binds CSRF tokens to the session identifier and secret', () => {
 test('persists registrations and protects admin database operations with authenticated sessions', async (t) => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'carnival-db-test-'));
   const priorEnv = {
-    databaseUrl: process.env.DATABASE_URL,
-    netlify: process.env.NETLIFY,
-    blobsContext: process.env.NETLIFY_BLOBS_CONTEXT,
+    vercel: process.env.VERCEL,
     localDbPath: process.env.LOCAL_DB_PATH,
     sessionSecret: process.env.SESSION_SECRET,
     adminUsername: process.env.ADMIN_USERNAME,
@@ -120,20 +113,14 @@ test('persists registrations and protects admin database operations with authent
     adminPassword: process.env.ADMIN_PASSWORD,
   };
 
-  delete process.env.DATABASE_URL;
-  delete process.env.NETLIFY_BLOBS_CONTEXT;
-  process.env.NETLIFY = 'false';
+  delete process.env.VERCEL;
   process.env.LOCAL_DB_PATH = path.join(tempDir, 'test.sqlite');
 
   t.after(async () => {
     await db.closeForTests();
     fs.rmSync(tempDir, { recursive: true, force: true });
-    if (priorEnv.databaseUrl === undefined) delete process.env.DATABASE_URL;
-    else process.env.DATABASE_URL = priorEnv.databaseUrl;
-    if (priorEnv.netlify === undefined) delete process.env.NETLIFY;
-    else process.env.NETLIFY = priorEnv.netlify;
-    if (priorEnv.blobsContext === undefined) delete process.env.NETLIFY_BLOBS_CONTEXT;
-    else process.env.NETLIFY_BLOBS_CONTEXT = priorEnv.blobsContext;
+    if (priorEnv.vercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = priorEnv.vercel;
     if (priorEnv.localDbPath === undefined) delete process.env.LOCAL_DB_PATH;
     else process.env.LOCAL_DB_PATH = priorEnv.localDbPath;
     if (priorEnv.sessionSecret === undefined) delete process.env.SESSION_SECRET;
@@ -389,26 +376,14 @@ test('persists registrations and protects admin database operations with authent
 });
 
 test('selects private Vercel Blob storage for Vercel deployments', (t) => {
-  const prior = {
-    vercel: process.env.VERCEL,
-    databaseUrl: process.env.DATABASE_URL,
-    netlify: process.env.NETLIFY,
-    blobsContext: process.env.NETLIFY_BLOBS_CONTEXT,
-  };
+  const prior = { vercel: process.env.VERCEL };
   process.env.VERCEL = '1';
-  delete process.env.DATABASE_URL;
-  delete process.env.NETLIFY;
-  delete process.env.NETLIFY_BLOBS_CONTEXT;
 
   t.after(() => {
     if (prior.vercel === undefined) delete process.env.VERCEL;
     else process.env.VERCEL = prior.vercel;
-    if (prior.databaseUrl === undefined) delete process.env.DATABASE_URL;
-    else process.env.DATABASE_URL = prior.databaseUrl;
-    if (prior.netlify === undefined) delete process.env.NETLIFY;
-    else process.env.NETLIFY = prior.netlify;
-    if (prior.blobsContext === undefined) delete process.env.NETLIFY_BLOBS_CONTEXT;
-    else process.env.NETLIFY_BLOBS_CONTEXT = prior.blobsContext;
+    if (prior.vercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prior.vercel;
   });
 
   assert.equal(db.getBackendName(), 'vercel-blob');

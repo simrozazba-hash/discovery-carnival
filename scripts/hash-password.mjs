@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { stdin, stdout } from 'node:process';
-import { hashPassword } from '../netlify/functions/lib/crypto.mjs';
+import { hashPassword } from '../server/handlers/lib/crypto.mjs';
 
 function readHiddenInput(prompt) {
 	if (!stdin.isTTY || typeof stdin.setRawMode !== 'function') {
@@ -55,7 +55,7 @@ try {
 	const adminUsername = process.env.ADMIN_USERNAME || 'admin';
 
 	console.log(`Admin sign-in username: ${adminUsername}`);
-	console.log('Set these values in Netlify environment variables and your local .env file:');
+	console.log('Set these values in Vercel environment variables and your local .env file:');
 	console.log(`ADMIN_USERNAME=${adminUsername}`);
 	console.log(`ADMIN_PASSWORD_HASH=${adminPasswordHash}`);
 	console.log(`SESSION_SECRET=${sessionSecret}`);

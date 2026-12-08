@@ -1,18 +1,14 @@
 {
   "name": "discovery-carnival-registration",
   "version": "1.0.0",
-  "description": "Authorized & Authenticated Student Registration Portal for Sri Sai Saraswathi Vidyaniketan School Discovery Carnival (Netlify-ready)",
+  "description": "Authorized & Authenticated Student Registration Portal for Sri Sai Saraswathi Vidyaniketan School Discovery Carnival (Vercel-ready)",
   "type": "module",
   "scripts": {
     "test": "node --test tests/security-and-db.test.mjs",
-    "hash-password": "node scripts/hash-password.mjs",
-    "check-db": "node scripts/check-db.mjs",
-    "dev": "netlify dev"
+    "hash-password": "node scripts/hash-password.mjs"
   },
   "dependencies": {
-    "@netlify/blobs": "^8.1.0",
-    "@vercel/blob": "^2.9.0",
-    "pg": "^8.13.1"
+    "@vercel/blob": "^2.9.0"
   },
   "engines": {
     "node": ">=22.5.0"
