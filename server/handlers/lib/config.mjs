@@ -55,16 +55,6 @@ export function getSecurityConfig({ requireAdmin = false } = {}) {
     );
   }
 
-  const hasVercelBlobAuth = Boolean(
-    process.env.BLOB_READ_WRITE_TOKEN ||
-      (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN)
-  );
-  if (process.env.VERCEL === '1' && !hasVercelBlobAuth) {
-    throw new ConfigError(
-      'Private storage is not connected. Create a private Vercel Blob store and connect it to this project, then redeploy.'
-    );
-  }
-
   const adminUsername = (process.env.ADMIN_USERNAME || 'admin').trim();
   const adminPasswordHash = (process.env.ADMIN_PASSWORD_HASH || '').trim();
 
