@@ -17,6 +17,7 @@ let sqliteDb = null;
 function detectBackend() {
   if (process.env.DATABASE_URL) return 'postgresql';
   if (process.env.NETLIFY === 'true' || process.env.NETLIFY_BLOBS_CONTEXT) return 'netlify-blobs';
+  if (process.env.VERCEL === '1') return 'vercel-blob';
   return 'sqlite';
 }
 
@@ -218,6 +219,56 @@ async function getBlobStore() {
   return getStore({ name: 'discovery-carnival-db', consistency: 'strong' });
 }
 
+async function getVercelBlob(pathname) {
+  const { get } = await import('@vercel/blob');
+  const result = await get(pathname, { access: 'private', useCache: false });
+  if (!result?.stream) return null;
+  return {
+    value: await new Response(result.stream).json(),
+    etag: result.blob.etag,
+  };
+}
+
+async function putVercelBlob(pathname, value, { etag, allowOverwrite = true } = {}) {
+  const { put } = await import('@vercel/blob');
+  const options = {
+    access: 'private',
+    contentType: 'application/json',
+    addRandomSuffix: false,
+    allowOverwrite,
+  };
+  if (etag) options.ifMatch = etag;
+  return put(pathname, JSON.stringify(value), options);
+}
+
+async function deleteVercelBlob(pathname) {
+  const { del } = await import('@vercel/blob');
+  await del(pathname);
+}
+
+async function listVercelBlobs(prefix) {
+  const { list } = await import('@vercel/blob');
+  const blobs = [];
+  let cursor;
+  let hasMore = true;
+  while (hasMore) {
+    const page = await list({ prefix, limit: 1000, cursor });
+    blobs.push(...page.blobs);
+    hasMore = page.hasMore;
+    cursor = page.cursor;
+  }
+  return blobs;
+}
+
+function isVercelBlobConflict(error) {
+  return (
+    error?.status === 412 ||
+    error?.name === 'BlobPreconditionFailedError' ||
+    error?.name === 'BlobAlreadyExistsError' ||
+    error?.code === 'blob_precondition_failed'
+  );
+}
+
 function uniquenessKey(normalizedName, normalizedPhone) {
   const safeName = Buffer.from(normalizedName, 'utf8').toString('hex');
   return `uniqueness/${safeName}_${normalizedPhone}`;
@@ -262,6 +313,22 @@ export const db = {
       return credential;
     }
 
+    if (backend === 'vercel-blob') {
+      const key = 'admin/credentials.json';
+      let stored = await getVercelBlob(key);
+      if (!stored && bootstrapHash) {
+        try {
+          await putVercelBlob(key, { passwordHash: bootstrapHash, version: 1 }, {
+            allowOverwrite: false,
+          });
+        } catch (error) {
+          if (!isVercelBlobConflict(error)) throw error;
+        }
+        stored = await getVercelBlob(key);
+      }
+      return stored ? { ...stored.value, etag: stored.etag } : null;
+    }
+
     const sqlite = await getSqliteDb();
     if (bootstrapHash) {
       sqlite
@@ -302,6 +369,23 @@ export const db = {
       const version = current.version + 1;
       await store.setJSON(key, { passwordHash, version, updatedAt });
       return version;
+    }
+
+    if (backend === 'vercel-blob') {
+      const key = 'admin/credentials.json';
+      const stored = await getVercelBlob(key);
+      if (!stored || stored.value.version !== expectedVersion) return null;
+      try {
+        await putVercelBlob(
+          key,
+          { passwordHash, version: expectedVersion + 1, updatedAt },
+          { etag: stored.etag }
+        );
+        return expectedVersion + 1;
+      } catch (error) {
+        if (isVercelBlobConflict(error)) return null;
+        throw error;
+      }
     }
 
     const sqlite = await getSqliteDb();
@@ -388,6 +472,40 @@ export const db = {
       return record;
     }
 
+    if (backend === 'vercel-blob') {
+      const uKey = `uniqueness/${uniquenessKey(data.normalizedName, data.normalizedPhone)}.json`;
+      const existing = await getVercelBlob(uKey);
+      if (existing) throw new DuplicateRegistrationError();
+
+      const record = {
+        id,
+        registrationCode,
+        participantName: data.participantName,
+        age: data.age,
+        classGrade: data.classGrade,
+        fatherName: data.fatherName,
+        contactNumber: data.contactNumber,
+        normalizedPhone: data.normalizedPhone,
+        normalizedName: data.normalizedName,
+        schoolName: data.schoolName,
+        checkedIn: false,
+        checkedInAt: null,
+        checkedInBy: null,
+        createdAt,
+        clientIpHash,
+      };
+
+      try {
+        await putVercelBlob(uKey, { id, registrationCode, createdAt }, { allowOverwrite: false });
+      } catch (error) {
+        if (isVercelBlobConflict(error)) throw new DuplicateRegistrationError();
+        throw error;
+      }
+      await putVercelBlob(`registrations/${id}.json`, record);
+      await putVercelBlob(`codes/${registrationCode}.json`, { id });
+      return record;
+    }
+
     // SQLite
     const sqlite = await getSqliteDb();
     try {
@@ -458,6 +576,11 @@ export const db = {
       if (codeRef?.id) {
         record = await store.get(`registrations/${codeRef.id}`, { type: 'json' });
       }
+    } else if (backend === 'vercel-blob') {
+      const codeRef = await getVercelBlob(`codes/${code}.json`);
+      if (codeRef?.value?.id) {
+        record = (await getVercelBlob(`registrations/${codeRef.value.id}.json`))?.value || null;
+      }
     } else {
       const sqlite = await getSqliteDb();
       const row = sqlite
@@ -488,6 +611,15 @@ export const db = {
       );
       rows = loaded
         .filter(Boolean)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    } else if (backend === 'vercel-blob') {
+      const blobs = await listVercelBlobs('registrations/');
+      const loaded = await Promise.all(
+        blobs.map((blob) => getVercelBlob(blob.pathname))
+      );
+      rows = loaded
+        .filter(Boolean)
+        .map((entry) => entry.value)
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     } else {
       const sqlite = await getSqliteDb();
@@ -541,6 +673,15 @@ export const db = {
       return updated;
     }
 
+    if (backend === 'vercel-blob') {
+      const key = `registrations/${id}.json`;
+      const stored = await getVercelBlob(key);
+      if (!stored) return null;
+      const updated = { ...stored.value, checkedIn: Boolean(checkedIn), checkedInAt: now, checkedInBy: by };
+      await putVercelBlob(key, updated, { etag: stored.etag });
+      return updated;
+    }
+
     const sqlite = await getSqliteDb();
     const res = sqlite
       .prepare(
@@ -576,6 +717,18 @@ export const db = {
       return existing;
     }
 
+    if (backend === 'vercel-blob') {
+      const key = `registrations/${id}.json`;
+      const stored = await getVercelBlob(key);
+      if (!stored) return null;
+      await deleteVercelBlob(key);
+      await deleteVercelBlob(`codes/${stored.value.registrationCode}.json`);
+      await deleteVercelBlob(
+        `uniqueness/${uniquenessKey(stored.value.normalizedName, stored.value.normalizedPhone)}.json`
+      );
+      return stored.value;
+    }
+
     const sqlite = await getSqliteDb();
     const existing = sqlite.prepare('SELECT * FROM registrations WHERE id = ?').get(id);
     if (!existing) return null;
@@ -602,6 +755,14 @@ export const db = {
       const store = await getBlobStore();
       const key = `audit/${Date.now()}_${id}`;
       await store.setJSON(key, { id, eventType, actor, targetId, detail, ipHash, createdAt });
+      return;
+    }
+
+    if (backend === 'vercel-blob') {
+      await putVercelBlob(
+        `audit/${Date.now()}_${id}.json`,
+        { id, eventType, actor, targetId, detail, ipHash, createdAt }
+      );
       return;
     }
 
@@ -640,6 +801,16 @@ export const db = {
       const loaded = await Promise.all(recent.map((b) => store.get(b.key, { type: 'json' })));
       return loaded
         .filter(Boolean)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, limit);
+    }
+
+    if (backend === 'vercel-blob') {
+      const blobs = await listVercelBlobs('audit/');
+      const loaded = await Promise.all(blobs.map((blob) => getVercelBlob(blob.pathname)));
+      return loaded
+        .filter(Boolean)
+        .map((entry) => entry.value)
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
         .slice(0, limit);
     }
@@ -734,6 +905,25 @@ export const db = {
       return { allowed: result.allowed, retryAfterSec: result.retryAfterSec || 0 };
     }
 
+    if (backend === 'vercel-blob') {
+      const key = `ratelimit/${bucketKey}.json`;
+      const stored = await getVercelBlob(key);
+      const result = evaluate(stored?.value || null);
+      if (result.next) {
+        try {
+          await putVercelBlob(key, result.next, stored ? { etag: stored.etag } : { allowOverwrite: false });
+        } catch (error) {
+          if (isVercelBlobConflict(error)) {
+            const latest = await getVercelBlob(key);
+            const retry = evaluate(latest?.value || null);
+            return { allowed: retry.allowed, retryAfterSec: retry.retryAfterSec || 0 };
+          }
+          throw error;
+        }
+      }
+      return { allowed: result.allowed, retryAfterSec: result.retryAfterSec || 0 };
+    }
+
     const sqlite = await getSqliteDb();
     const row = sqlite
       .prepare('SELECT * FROM rate_limits WHERE bucket_key = ?')
@@ -775,6 +965,8 @@ export const db = {
     } else if (backend === 'netlify-blobs') {
       const store = await getBlobStore();
       await store.delete(`ratelimit/${bucketKey}`);
+    } else if (backend === 'vercel-blob') {
+      await deleteVercelBlob(`ratelimit/${bucketKey}.json`);
     } else {
       const sqlite = await getSqliteDb();
       sqlite.prepare('DELETE FROM rate_limits WHERE bucket_key = ?').run(bucketKey);
@@ -804,7 +996,9 @@ export const db = {
           ? 'Connected to PostgreSQL (DATABASE_URL) with relational constraints.'
           : backend === 'netlify-blobs'
             ? 'Connected to Netlify Blobs (strong consistency). Set DATABASE_URL in Netlify for external PostgreSQL if preferred.'
-            : 'Connected to local SQLite (.data/carnival.db) for development/testing.',
+            : backend === 'vercel-blob'
+              ? 'Connected to private Vercel Blob storage (no DATABASE_URL required).'
+              : 'Connected to local SQLite (.data/carnival.db) for development/testing.',
     };
   },
 

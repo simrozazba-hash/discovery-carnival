@@ -55,9 +55,13 @@ export function getSecurityConfig({ requireAdmin = false } = {}) {
     );
   }
 
-  if (process.env.VERCEL === '1' && !process.env.DATABASE_URL) {
+  const hasVercelBlobAuth = Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN ||
+      (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN)
+  );
+  if (process.env.VERCEL === '1' && !process.env.DATABASE_URL && !hasVercelBlobAuth) {
     throw new ConfigError(
-      'Database configuration incomplete: set DATABASE_URL in the Vercel project environment variables.'
+      'Storage configuration incomplete: connect a private Vercel Blob store or set BLOB_READ_WRITE_TOKEN.'
     );
   }
 

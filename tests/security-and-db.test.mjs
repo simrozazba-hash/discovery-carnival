@@ -388,6 +388,32 @@ test('persists registrations and protects admin database operations with authent
   assert.match(logoutResponse.headers.get('set-cookie'), /Max-Age=0/);
 });
 
+test('selects private Vercel Blob storage for Vercel deployments', (t) => {
+  const prior = {
+    vercel: process.env.VERCEL,
+    databaseUrl: process.env.DATABASE_URL,
+    netlify: process.env.NETLIFY,
+    blobsContext: process.env.NETLIFY_BLOBS_CONTEXT,
+  };
+  process.env.VERCEL = '1';
+  delete process.env.DATABASE_URL;
+  delete process.env.NETLIFY;
+  delete process.env.NETLIFY_BLOBS_CONTEXT;
+
+  t.after(() => {
+    if (prior.vercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prior.vercel;
+    if (prior.databaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = prior.databaseUrl;
+    if (prior.netlify === undefined) delete process.env.NETLIFY;
+    else process.env.NETLIFY = prior.netlify;
+    if (prior.blobsContext === undefined) delete process.env.NETLIFY_BLOBS_CONTEXT;
+    else process.env.NETLIFY_BLOBS_CONTEXT = prior.blobsContext;
+  });
+
+  assert.equal(db.getBackendName(), 'vercel-blob');
+});
+
 test('adapts Vercel Web requests and client IP to the shared handler contract', async () => {
   const endpoint = adaptHandler(async (request, context) =>
     Response.json({ path: new URL(request.url).pathname, ip: context.ip })
