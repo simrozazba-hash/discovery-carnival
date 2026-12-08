@@ -21,6 +21,7 @@ import authHandler from '../netlify/functions/auth.mjs';
 import adminHandler from '../netlify/functions/admin.mjs';
 import formTokenHandler from '../netlify/functions/form-token.mjs';
 import registerHandler from '../netlify/functions/register.mjs';
+import { adaptHandler } from '../vercel/adapter.mjs';
 
 const validRegistration = {
   participantName: 'Aarav Sharma',
@@ -385,4 +386,21 @@ test('persists registrations and protects admin database operations with authent
   );
   assert.equal(logoutResponse.status, 200);
   assert.match(logoutResponse.headers.get('set-cookie'), /Max-Age=0/);
+});
+
+test('adapts Vercel Web requests and client IP to the shared handler contract', async () => {
+  const endpoint = adaptHandler(async (request, context) =>
+    Response.json({ path: new URL(request.url).pathname, ip: context.ip })
+  );
+  const response = await endpoint.fetch(
+    new Request('https://portal.test/api/check', {
+      headers: { 'x-forwarded-for': '203.0.113.10, 10.0.0.1' },
+    })
+  );
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    path: '/api/check',
+    ip: '203.0.113.10',
+  });
 });

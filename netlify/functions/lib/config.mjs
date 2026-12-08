@@ -55,6 +55,12 @@ export function getSecurityConfig({ requireAdmin = false } = {}) {
     );
   }
 
+  if (process.env.VERCEL === '1' && !process.env.DATABASE_URL) {
+    throw new ConfigError(
+      'Database configuration incomplete: set DATABASE_URL in the Vercel project environment variables.'
+    );
+  }
+
   const adminUsername = (process.env.ADMIN_USERNAME || 'admin').trim();
   const adminPasswordHash = (process.env.ADMIN_PASSWORD_HASH || '').trim();
 

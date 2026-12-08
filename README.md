@@ -10,6 +10,12 @@ Student registration and printable participant passes for Sri Sai Saraswathi Vid
 4. Optionally set `ALLOWED_ORIGIN` to the exact deployed origin, such as `https://your-site.netlify.app`, with no trailing slash. Leave it unset when you need Netlify deploy-preview origins to work.
 5. Deploy, then open `/admin.html` and sign in with the generated credentials. The authenticated dashboard checks the active database connection and schema and provides registration, check-in, export, and audit-log controls.
 
+## Deploy to Vercel
+
+Import the same GitHub repository into Vercel and use the repository root. Vercel serves the static site from `public/` and discovers the Web Standard API functions in `api/`; these forward requests to the shared handlers under `netlify/functions/`.
+
+Add `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, and `SESSION_SECRET` to the Vercel project's production environment variables. Vercel must also have `DATABASE_URL` set to a persistent PostgreSQL database; unlike Netlify, this app does not use Blobs on Vercel, and it fails closed if no database URL is configured. The schema, including the age migration, is initialized automatically on first use. Redeploy after setting these variables.
+
 The form validates fields in the browser and again in the serverless function, including age (2-18 years). Registration uses signed short-lived form tokens, same-origin checks, rate limits, a honeypot, minimum-fill timing, duplicate protection, and an audit log. The participant pass is issued after registration; public pass lookup is not enabled. Admin sessions use HttpOnly cookies, database-persisted scrypt password hashes, CSRF tokens, and rate limiting. Admins can change passwords on a separate page; the new hash is saved in the active database and all existing sessions are invalidated. Environment variables cannot be changed by a Netlify function, so password updates are deliberately stored in the database rather than written back to `.env`.
 
 ## Local Verification

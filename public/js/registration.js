@@ -106,9 +106,13 @@ async function loadFormToken() {
   currentFormToken = '';
   try {
     const response = await fetch('/api/form-token', { cache: 'no-store' });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.formToken) {
-      showAlert(formAlert, 'error', data.error || 'Unable to initialize secure registration.');
+      showAlert(
+        formAlert,
+        'error',
+        data.error || `Registration service returned HTTP ${response.status}. Please try again later.`
+      );
       return;
     }
     currentFormToken = data.formToken;
