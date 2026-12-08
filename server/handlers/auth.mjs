@@ -118,9 +118,7 @@ export default async function handler(req, context) {
         );
       }
 
-      let credential = config.adminPasswordResetHash
-        ? await db.resetAdminCredential(config.adminPasswordResetHash)
-        : await db.getAdminCredential(config.adminPasswordHash);
+      const credential = await db.getAdminCredential(config.adminPasswordHash);
       if (
         !credential ||
         !verifyPassword(currentPassword, { adminPasswordHash: credential.passwordHash })
