@@ -26,9 +26,20 @@ function generateRegistrationCode() {
 
 async function getVercelBlob(pathname) {
   const { get } = await import('@vercel/blob');
-  const result = await get(pathname, { access: 'private', useCache: false });
-  if (!result?.stream) return null;
-  return { value: await new Response(result.stream).json(), etag: result.blob.etag };
+  try {
+    const result = await get(pathname, { access: 'private', useCache: false });
+    if (!result?.stream) return null;
+    return { value: await new Response(result.stream).json(), etag: result.blob.etag };
+  } catch (error) {
+    if (
+      error?.name === 'BlobNotFoundError' ||
+      error?.status === 404 ||
+      error?.statusCode === 404
+    ) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 async function putVercelBlob(pathname, value, { etag, allowOverwrite = true } = {}) {
