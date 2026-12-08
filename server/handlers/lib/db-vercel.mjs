@@ -24,7 +24,15 @@ function generateRegistrationCode() {
   return `DC-2026-${suffix}`;
 }
 
+function validateConnectedBlobStore() {
+  const storeId = process.env.BLOB_STORE_ID || '';
+  if (storeId && !/^([A-Za-z0-9_-]+|store_[A-Za-z0-9_-]+)$/i.test(storeId)) {
+    throw new Error('Vercel Blob: invalid BLOB_STORE_ID. Disconnect the old store and connect the private store again.');
+  }
+}
+
 async function getVercelBlob(pathname) {
+  validateConnectedBlobStore();
   const { get } = await import('@vercel/blob');
   try {
     const result = await get(pathname, { access: 'private', useCache: false });
@@ -43,6 +51,7 @@ async function getVercelBlob(pathname) {
 }
 
 async function putVercelBlob(pathname, value, { etag, allowOverwrite = true } = {}) {
+  validateConnectedBlobStore();
   const { put } = await import('@vercel/blob');
   const options = {
     access: 'private',
