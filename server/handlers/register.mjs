@@ -118,8 +118,12 @@ export default async function handler(req, context) {
       });
     }
     console.error('Registration error:', err);
+    const storageError = err && typeof err.message === 'string' && err.message.toLowerCase().includes('blob');
     return jsonResponse(500, {
-      error: 'Could not save registration due to a server error. Please try again.',
+      error: storageError
+        ? `Private storage write failed: ${err.message}`
+        : 'Could not save registration due to a server error. Please try again.',
+      code: storageError ? 'STORAGE_ERROR' : undefined,
     });
   }
 }
